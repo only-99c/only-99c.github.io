@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>99°C 윈터스쿨 신청서</title>
+<meta property="og:title" content="99°C 윈터스쿨 신청서">
+<meta property="og:description" content="12.28 – 1.31 · 원하는 주부터 시작 · 사전 예약하면 좌석 우선 선택">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Jua&display=swap">
+<style>
+/* [61] 윈터스쿨 신청서 — 포스터(나무 문 + 크림 종이)와 같은 모양. 보내기 = 99C 웹앱 doPost kind 'winter' → 상담문의 + 코치방 */
+:root { --wood:#3e2717; --wood2:#4a2e1c; --paper:#fbf3e6; --ink:#1f3a32; --gold:#f3d9a0; --red:#d8433d; --muted:#7a6a58;
+  --hand:'Gochi Hand','Jua',cursive; --kr:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color-scheme:light; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:var(--kr); color:var(--ink); background:var(--wood); line-height:1.5;
+  background-image:repeating-linear-gradient(90deg,var(--wood) 0 94px,#2c1b0f 94px 97px,var(--wood2) 97px 190px,#2c1b0f 190px 193px); }
+.wrap { max-width:560px; margin:0 auto; padding:28px 14px 60px; }
+h1 { font-family:var(--hand); font-weight:400; color:var(--paper); font-size:52px; line-height:1; margin:0; text-shadow:4px 4px 0 var(--red); }
+.sub { color:var(--gold); margin:10px 0 18px; font-size:17px; }
+.paper { background:var(--paper); border:3px solid #141414; border-radius:16px; padding:22px 18px; box-shadow:0 10px 24px rgba(0,0,0,.4); }
+.badge { display:inline-block; background:var(--red); color:#fff; border-radius:8px; padding:4px 12px; font-size:15px; margin-bottom:12px; }
+label.f { display:block; margin:16px 0 6px; font-size:17px; }
+label.f em { color:var(--red); font-style:normal; }
+input[type=text], input[type=tel], select, textarea { width:100%; font:inherit; font-size:17px; padding:11px 12px; border:2px solid #1f3a3255;
+  border-radius:10px; background:#fff; color:var(--ink); }
+input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink); }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.weeks { display:grid; gap:8px; }
+.wk { display:flex; justify-content:space-between; align-items:center; border:2px solid #1f3a3233; border-radius:10px; padding:10px 12px; background:#fff; cursor:pointer; font-size:17px; }
+.wk input { margin-right:8px; accent-color:var(--ink); }
+.wk b { font-variant-numeric:tabular-nums; }
+.wk:has(input:checked) { border-color:var(--ink); background:#eaf2ec; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { border:2px solid #1f3a3233; border-radius:20px; padding:7px 12px; background:#fff; cursor:pointer; font-size:16px; }
+.chip input { accent-color:var(--ink); margin-right:4px; }
+.chip:has(input:checked) { border-color:var(--ink); background:#eaf2ec; }
+.hint { color:var(--muted); font-size:14px; margin-top:6px; }
+.total { margin-top:20px; border:2px solid var(--ink); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+.total b { font-family:var(--hand); font-size:34px; color:var(--red); font-weight:400; font-variant-numeric:tabular-nums; }
+.total small { display:block; color:var(--muted); font-size:13px; }
+button { width:100%; margin-top:18px; border:0; border-radius:12px; padding:16px; font:inherit; font-size:20px; background:var(--ink); color:#fff; cursor:pointer; }
+button:disabled { opacity:.5; }
+#err { color:var(--red); margin-top:10px; min-height:1em; }
+.hp { position:absolute; left:-9999px; }
+.done { text-align:center; padding:20px 4px; }
+.done h2 { font-family:var(--hand); font-weight:400; font-size:44px; color:var(--red); margin:0 0 10px; }
+.foot { color:var(--gold); text-align:center; margin-top:18px; font-size:15px; }
+.foot a { color:var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Winter School</h1>
+  <p class="sub">99°C 윈터스쿨 · 12.28 – 1.31 · 사전 예약하면 좌석 우선 선택</p>
+
+  <div class="paper" id="formBox">
+    <span class="badge">❄ 신청서</span>
+    <form id="f" autocomplete="on">
+      <label class="f">학생 이름 <em>*</em></label>
+      <input type="text" name="name" required maxlength="20">
+      <div class="row">
+        <div><label class="f">학교 <em>*</em></label><input type="text" name="school" required maxlength="30" placeholder="예) 양청고"></div>
+        <div><label class="f">학년 <em>*</em></label>
+          <select name="grade" required><option value="">고르기</option>
+            <option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option><option>기타</option></select></div>
+      </div>
+      <p class="hint">학년은 지금 학년 기준</p>
+      <label class="f">보호자 휴대폰 <em>*</em></label>
+      <input type="tel" name="guard" required inputmode="tel" placeholder="010-0000-0000">
+      <label class="f">학생 휴대폰</label>
+      <input type="tel" name="phone" inputmode="tel" placeholder="010-0000-0000">
+
+      <label class="f">시작 주 <em>*</em></label>
+      <div class="weeks" id="weeks"></div>
+      <p class="hint">시작 주부터 1/31까지 남은 주만큼 · 주 단위 계산</p>
+
+      <label class="f">해당하는 할인</label>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="earlyHint"></p>
+      <div id="friendBox" hidden>
+        <label class="f">추천한 친구 이름</label>
+        <input type="text" name="friend" maxlength="20">
+      </div>
+
+      <label class="f">궁금한 점</label>
+      <textarea name="ask" rows="3" maxlength="500"></textarea>
+      <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div class="total"><div>예상 금액<small id="totDesc"></small></div><b id="tot">-</b></div>
+      <p class="hint">장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
+      <button type="submit" id="go">신청하기</button>
+      <div id="err"></div>
+    </form>
+  </div>
+
+  <div class="paper done" id="doneBox" hidden>
+    <h2>Thank you!</h2>
+    <p id="doneMsg">신청 접수 완료 · 확인 뒤 연락 드림</p>
+    <p class="hint">문의 · 카카오톡 채널 @구구씨</p>
+  </div>
+
+  <p class="foot">문의 · <a href="https://pf.kakao.com/_kfdgn/chat">카카오톡 채널 @구구씨</a></p>
+</div>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
+/* 서버 WINTER 와 같게 — 바꾸면 코드.gs 도 */
+var WEEKS = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'], WEEK = 110000, FULL = 520000, EARLY = '2026-12-14';
+var DISC = [['코칭 재원생', 20000], ['장학생', 20000], ['재등록', 20000], ['친구 추천', 10000]];
+var $ = function (id) { return document.getElementById(id); }, f = $('f');
+var won = function (n) { return n.toLocaleString('ko-KR'); };
+var md = function (s) { return (+s.slice(5, 7)) + '/' + (+s.slice(8)); };
+var today = (function () { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); })();
+var early = today <= EARLY;
+$('weeks').innerHTML = WEEKS.map(function (w, i) {
+  var n = WEEKS.length - i, p = n === WEEKS.length ? FULL : WEEK * n;
+  return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + '</span><b>' + won(p) + '</b></label>';
+}).join('');
+$('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><input type="checkbox" name="disc" value="' + d[0] + '">' + d[0] + ' −' + won(d[1]) + '</label>'; }).join('');
+$('earlyHint').textContent = early ? '얼리버드 −30,000 자동 적용 (12/14까지)' : '';
+function calc() {
+  var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, base = n === WEEKS.length ? FULL : WEEK * n;
+  var picks = [].slice.call(f.querySelectorAll('[name=disc]:checked')).map(function (x) { return x.value; });
+  var off = (early ? 30000 : 0) + DISC.filter(function (d) { return picks.indexOf(d[0]) >= 0; }).reduce(function (a, d) { return a + d[1]; }, 0);
+  $('tot').textContent = won(Math.max(0, base - off));
+  $('totDesc').textContent = n + '주 ' + won(base) + (off ? ' − 할인 ' + won(off) : '');
+  $('friendBox').hidden = picks.indexOf('친구 추천') < 0;
+  return picks;
+}
+f.addEventListener('change', calc); calc();
+f.addEventListener('submit', function (e) {
+  e.preventDefault(); $('err').textContent = '';
+  var g = f.guard.value.replace(/\D/g, '');
+  if (!/^01\d{8,9}$/.test(g)) { $('err').textContent = '보호자 휴대폰 번호를 확인해 주세요.'; return; }
+  var body = { kind: 'winter', name: f.name.value.trim(), school: f.school.value.trim(), grade: f.grade.value, guard: g,
+    phone: f.phone.value, start: f.start.value, disc: calc(), friend: f.friend.value.trim(), ask: f.ask.value.trim(), hp: f.hp.value };
+  $('go').disabled = true; $('go').textContent = '보내는 중…';
+  fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (r) {
+    if (!r.ok) throw new Error(r.error || '보내지 못했어요.');
+    $('formBox').hidden = true; $('doneBox').hidden = false;
+    $('doneMsg').textContent = body.name + ' · ' + md(body.start) + ' 시작 ' + r.weeks + '주 · 예상 ' + won(r.total) + '원 · 신청 접수 완료, 확인 뒤 연락 드림';
+    scrollTo(0, 0);
+  }).catch(function (err) {
+    $('err').textContent = err.message + ' (안 되면 카카오톡 채널 @구구씨)';
+    $('go').disabled = false; $('go').textContent = '신청하기';
+  });
+});
+</script>
+</body>
+</html>
