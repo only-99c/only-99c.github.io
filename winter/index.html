@@ -72,9 +72,9 @@ button:disabled { opacity:.5; }
       <label class="f">학생 휴대폰</label>
       <input type="tel" name="phone" inputmode="tel" placeholder="010-0000-0000">
 
-      <label class="f">시작 주 <em>*</em></label>
+      <label class="f">시작일 <em>*</em></label>
       <div class="weeks" id="weeks"></div>
-      <p class="hint">시작 주부터 1/31까지 남은 주만큼 · 주 단위 계산</p>
+      <p class="hint">12/28 시작 5주 또는 1/4 시작 4주 · 끝은 모두 1/31</p>
 
       <label class="f">원하는 자리</label>
       <img class="seats" src="seats.png" alt="99°C 좌석 배치도 — 고정석 1~24번">
@@ -115,7 +115,7 @@ button:disabled { opacity:.5; }
 var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
 /* 서버 WINTER 와 같게 — 바꾸면 코드.gs 도 */
 var WEEKS = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'], WEEK = 120000, FULL = 580000;   /* 정가 */
-var TIERS = [{ until: '2026-12-14', name: '슈퍼 얼리버드', full: 90000 }, { until: '2026-12-24', name: '얼리버드', full: 50000 }];   /* 5주 전체 신청만 */
+var TIERS = [{ until: '2026-12-14', name: '슈퍼 얼리버드', full: 90000, week: 10000, extra: 30000 }, { until: '2026-12-24', name: '얼리버드', full: 50000, week: 10000, extra: 0 }];
 var SEATS = 24;
 var DISC = [['코칭 재원생', 20000], ['장학생', 20000], ['재등록', 20000], ['친구 추천', 10000]];
 var $ = function (id) { return document.getElementById(id); }, f = $('f');
@@ -123,8 +123,10 @@ var won = function (n) { return n.toLocaleString('ko-KR'); };
 var md = function (s) { return (+s.slice(5, 7)) + '/' + (+s.slice(8)); };
 var today = (function () { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); })();
 var tier = TIERS.filter(function (t) { return today <= t.until; })[0];
-var tierOff = function (n) { return tier && n === WEEKS.length ? tier.full : 0; };
-$('weeks').innerHTML = WEEKS.map(function (w, i) {
+var STARTS = 2;   /* 시작은 12/28 · 1/4 두 가지만 (사용자 2026-12-03, 서버 WINTER.starts 와 같게) */
+var TIER_MIN = 4;   /* 얼리버드는 4주 이상만 (서버 WINTER.tierMin 과 같게) */
+var tierOff = function (n) { return !tier || n < TIER_MIN ? 0 : n === WEEKS.length ? tier.full : tier.week * n + tier.extra; };
+$('weeks').innerHTML = WEEKS.slice(0, STARTS).map(function (w, i) {
   var n = WEEKS.length - i, p = n === WEEKS.length ? FULL : WEEK * n;
   return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + '</span><b>' + won(p) + '</b></label>';
 }).join('');
@@ -132,13 +134,13 @@ $('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><inpu
 ['seat1', 'seat2'].forEach(function (k) {
   for (var s = 1; s <= SEATS; s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
 });
-$('earlyHint').textContent = tier ? tier.name + ' 자동 적용 · ' + md(tier.until) + '까지 5주 전체 신청하면 −' + won(tier.full) + ' (' + won(FULL) + ' → ' + won(FULL - tier.full) + ')' : '';
+$('earlyHint').textContent = tier ? tier.name + ' 자동 적용 · ' + md(tier.until) + '까지 신청하면 5주 −' + won(tier.full) + ' · 4주 −' + won(tierOff(4)) : '';
 function calc() {
   var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, base = n === WEEKS.length ? FULL : WEEK * n;
   var picks = [].slice.call(f.querySelectorAll('[name=disc]:checked')).map(function (x) { return x.value; });
   var off = tierOff(n) + DISC.filter(function (d) { return picks.indexOf(d[0]) >= 0; }).reduce(function (a, d) { return a + d[1]; }, 0);
   $('tot').textContent = won(Math.max(0, base - off));
-  $('totDesc').textContent = n + '주 ' + won(base) + (off ? ' − 할인 ' + won(off) : '');
+  $('totDesc').textContent = n + '주 ' + won(base) + (off ? ' − 할인 ' + won(off) : '') + (tier && n < TIER_MIN ? ' · ' + tier.name + '는 4주 이상 신청 시' : '');
   $('friendBox').hidden = picks.indexOf('친구 추천') < 0;
   return picks;
 }
