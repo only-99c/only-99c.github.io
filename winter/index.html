@@ -122,6 +122,7 @@ var won = function (n) { return n.toLocaleString('ko-KR'); };
 var md = function (s) { return (+s.slice(5, 7)) + '/' + (+s.slice(8)); };
 var today = (function () { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); })();
 var early = today <= EARLY;
+if (!early) { WEEK = 120000; FULL = 580000; }   /* 12/15 부터 정가 (서버 WINTER.late 와 같게) */
 $('weeks').innerHTML = WEEKS.map(function (w, i) {
   var n = WEEKS.length - i, p = n === WEEKS.length ? FULL : WEEK * n;
   return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + '</span><b>' + won(p) + '</b></label>';
@@ -130,7 +131,7 @@ $('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><inpu
 ['seat1', 'seat2'].forEach(function (k) {
   for (var s = 1; s <= SEATS; s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
 });
-$('earlyHint').textContent = early ? '얼리버드 −30,000 자동 적용 (12/14까지)' : '';
+$('earlyHint').textContent = early ? '얼리버드 −30,000 자동 적용 · 12/14까지 신청하면 지금 가격 (12/15부터 5주 580,000)' : '';
 function calc() {
   var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, base = n === WEEKS.length ? FULL : WEEK * n;
   var picks = [].slice.call(f.querySelectorAll('[name=disc]:checked')).map(function (x) { return x.value; });
