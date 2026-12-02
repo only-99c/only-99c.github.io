@@ -78,7 +78,7 @@ button:disabled { opacity:.5; }
 
       <label class="f">원하는 자리</label>
       <img class="seats" src="seats.png" alt="99°C 좌석 배치도 — 고정석 1~24번">
-      <p class="hint">윈터스쿨 = 고정석(진한 칸 1~24번) · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로</p>
+      <p class="hint" id="seatHint">윈터스쿨 = 고정석(진한 칸 1~24번) · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로 · 신청이 많으면 25~30 · 31~36 · 37~42번 차례로 열림</p>
       <div class="row">
         <div><select name="seat1"><option value="">1지망</option></select></div>
         <div><select name="seat2"><option value="">2지망</option></select></div>
@@ -134,6 +134,14 @@ $('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><inpu
 ['seat1', 'seat2'].forEach(function (k) {
   for (var s = 1; s <= SEATS; s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
 });
+/* 신청이 차면 한 줄씩 더 엶 (서버 winterOpen_: 24 → 30 → 36 → 42) */
+fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify({ kind: 'winterSeats' }) }).then(function (r) { return r.json(); }).then(function (r) {
+  if (!r.ok || !(r.open > SEATS)) return;
+  ['seat1', 'seat2'].forEach(function (k) {
+    for (var s = SEATS + 1; s <= Math.min(42, r.open); s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
+  });
+  $('seatHint').textContent = '윈터스쿨 = 고정석 1~24번 + 추가로 연 ' + (SEATS + 1) + '~' + r.open + '번 · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로';
+}).catch(function () {});
 $('earlyHint').textContent = tier ? tier.name + ' 자동 적용 · ' + md(tier.until) + '까지 신청하면 5주 −' + won(tier.full) + ' · 4주 −' + won(tierOff(4)) : '';
 function calc() {
   var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, base = n === WEEKS.length ? FULL : WEEK * n;
