@@ -36,6 +36,7 @@ input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink
 .chip input { accent-color:var(--ink); margin-right:4px; }
 .chip:has(input:checked) { border-color:var(--ink); background:#eaf2ec; }
 .hint { color:var(--muted); font-size:14px; margin-top:6px; }
+.refund { color:var(--muted); font-size:11px; line-height:1.5; margin-top:10px; opacity:.85; }
 .total { margin-top:20px; border:2px solid var(--ink); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
 .total b { font-family:var(--hand); font-size:34px; color:var(--red); font-weight:400; font-variant-numeric:tabular-nums; }
 .total small { display:block; color:var(--muted); font-size:13px; }
@@ -97,7 +98,8 @@ button:disabled { opacity:.5; }
       <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div class="total"><div>예상 금액<small id="totDesc"></small></div><b id="tot">-</b></div>
-      <p class="hint">장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
+      <p class="hint"><b style="color:var(--red)">실제 할인 금액은 결제일을 기준으로 적용됩니다.</b><br>장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
+      <p class="refund">구구씨 환불 규정 (소비자보호원 분쟁해결기준 적용) · 전체 결제 금액 취소 후, 이용 기간에 해당하는 금액과 위약금(전체 결제 금액의 10%)을 차감한 금액 환불 · 환불은 결제일로부터 30일 이내만 가능 · 환불 시 정상가 기준으로 이용 금액 정산 · 이벤트로 제공된 추가 시간 · 이용 기간은 환불 대상에서 제외</p>
       <button type="submit" id="go">신청하기</button>
       <div id="err"></div>
     </form>
