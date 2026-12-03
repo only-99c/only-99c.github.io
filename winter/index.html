@@ -37,6 +37,9 @@ input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink
 .chip:has(input:checked) { border-color:var(--ink); background:#eaf2ec; }
 .hint { color:var(--muted); font-size:14px; margin-top:6px; }
 .refund { color:var(--muted); font-size:11px; line-height:1.5; margin-top:10px; opacity:.85; }
+.refund ul { margin:2px 0 8px; padding-left:16px; }
+.refund li { margin:1px 0; }
+.refund b { color:var(--ink); font-weight:400; }
 .total { margin-top:20px; border:2px solid var(--ink); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
 .total b { font-family:var(--hand); font-size:34px; color:var(--red); font-weight:400; font-variant-numeric:tabular-nums; }
 .total small { display:block; color:var(--muted); font-size:13px; }
@@ -99,7 +102,19 @@ button:disabled { opacity:.5; }
 
       <div class="total"><div>예상 금액<small id="totDesc"></small></div><b id="tot">-</b></div>
       <p class="hint"><b style="color:var(--red)">실제 할인 금액은 결제일을 기준으로 적용됩니다.</b><br>장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
-      <p class="refund">윈터스쿨 환불 규정 · 시작 전 취소: 위약금(결제 금액의 10%) 차감 후 환불 · 시작 후 취소: 이용한 기간(정가 1주 120,000원 기준, 1주 미만도 1주로 계산)과 위약금(결제 금액의 10%) 차감 후 환불 · 이벤트로 제공된 추가 시간 · 이용 기간은 환불 대상에서 제외<br>예) 슈퍼 얼리버드 5주 490,000원 결제 · 3일 이용 후 취소 → 490,000 − 120,000(1주) − 49,000(위약금) = 321,000원 환불 / 시작 전 취소 → 490,000 − 49,000 = 441,000원 환불</p>
+      <div class="refund">
+        <b>윈터스쿨 환불 규정</b>
+        <ul>
+          <li>시작 전 취소: 위약금(결제 금액의 10%) 차감 후 환불</li>
+          <li>시작 후 취소: 이용한 기간(정가 1주 120,000원 기준, 1주 미만도 1주로 계산)과 위약금(결제 금액의 10%) 차감 후 환불</li>
+          <li>이벤트로 제공된 추가 시간 · 이용 기간은 환불 대상에서 제외</li>
+        </ul>
+        <b>예시</b> (슈퍼 얼리버드 5주 490,000원 결제)
+        <ul>
+          <li>시작 전 취소: 490,000 − 49,000(위약금) = 441,000원 환불</li>
+          <li>3일 이용 후 취소: 490,000 − 120,000(1주) − 49,000(위약금) = 321,000원 환불</li>
+        </ul>
+      </div>
       <button type="submit" id="go">신청하기</button>
       <div id="err"></div>
     </form>
