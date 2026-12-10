@@ -101,7 +101,7 @@ button:disabled { opacity:.5; }
       <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div class="total"><div>예상 금액<small id="totDesc"></small></div><b id="tot">-</b></div>
-      <p class="hint"><b style="color:var(--red)">프로그램 시작 전까지 신청하면 모두 얼리버드 할인 적용</b><br>장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
+      <p class="hint"><b style="color:var(--red)">4주 이상 · 프로그램 시작 전까지 신청하면 얼리버드 할인 적용</b><br>1/11 시작(3주)은 얼리버드 할인 없이 정가 1주 120,000원<br>장학생 · 재등록은 확인 뒤 적용 · 최종 금액은 상담 때 안내</p>
       <label class="f">결제 방법 <em>*</em></label>
       <div class="weeks">
         <label class="wk"><span><input type="radio" name="pay" value="online" required>지금 온라인 결제</span><small>카드 · 간편결제</small></label>
@@ -145,13 +145,13 @@ var $ = function (id) { return document.getElementById(id); }, f = $('f');
 var won = function (n) { return n.toLocaleString('ko-KR'); };
 var md = function (s) { return (+s.slice(5, 7)) + '/' + (+s.slice(8)); };
 var today = (function () { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); })();
-var STARTS = 2;   /* 시작은 12/28 · 1/4 두 가지만 (사용자 2026-12-03, 서버 WINTER.starts 와 같게) */
+var STARTS = 3;   /* 시작은 12/28 · 1/4 · 1/11 (사용자 2026-12-10: 1/11 더함, 3주는 얼리버드 없음 — 서버 WINTER.starts 와 같게) */
 var TIER_MIN = 4;   /* 얼리버드는 4주 이상만 (서버 WINTER.tierMin 과 같게) */
 var tierOf = function (s) { return today < s ? EARLY : null; };
 var tierOff = function (n, tier) { return !tier || n < TIER_MIN ? 0 : n === WEEKS.length ? tier.full : tier.week * n + tier.extra; };
 $('weeks').innerHTML = WEEKS.slice(0, STARTS).map(function (w, i) {
   var n = WEEKS.length - i, p = n === WEEKS.length ? FULL : WEEK * n;
-  return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + '</span><b>' + won(p) + '</b></label>';
+  return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + (n < TIER_MIN ? ' <small style="color:var(--red)">얼리버드 없음</small>' : '') + '</span><b>' + won(p) + '</b></label>';
 }).join('');
 $('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><input type="checkbox" name="disc" value="' + d[0] + '">' + d[0] + ' −' + won(d[1]) + '</label>'; }).join('');
 ['seat1', 'seat2'].forEach(function (k) {
@@ -165,13 +165,13 @@ fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify({ kind: 
   });
   $('seatHint').textContent = '학생 선호도가 높은 1~24번 자리 우선 접수 · 추가 인원 등록으로 ' + (SEATS + 1) + '~' + r.open + '번 자리 오픈 · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로';
 }).catch(function () {});
-$('earlyHint').textContent = today < WEEKS[STARTS - 1] ? EARLY.name + ' 자동 적용 · 프로그램 시작 전까지 신청하면 5주 −' + won(EARLY.full) + ' · 4주 −' + won(tierOff(4, EARLY)) : '';
+$('earlyHint').textContent = (today < WEEKS[WEEKS.length - TIER_MIN] ? EARLY.name + ' 자동 적용 · 프로그램 시작 전까지 신청하면 5주 −' + won(EARLY.full) + ' · 4주 −' + won(tierOff(4, EARLY)) + ' · ' : '') + md(WEEKS[WEEKS.length - TIER_MIN + 1]) + ' 시작(' + (TIER_MIN - 1) + '주)은 얼리버드 할인 없이 정가';
 function calc() {
   var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, tier = tierOf(s), base = n === WEEKS.length ? FULL : WEEK * n;
   var picks = [].slice.call(f.querySelectorAll('[name=disc]:checked')).map(function (x) { return x.value; });
   var off = tierOff(n, tier) + DISC.filter(function (d) { return picks.indexOf(d[0]) >= 0; }).reduce(function (a, d) { return a + d[1]; }, 0);
   $('tot').textContent = won(Math.max(0, base - off));
-  $('totDesc').textContent = n + '주 ' + won(base) + (off ? ' − 할인 ' + won(off) : '') + (tier && n < TIER_MIN ? ' · ' + tier.name + '는 4주 이상 신청 시' : '');
+  $('totDesc').textContent = n + '주 ' + won(base) + (off ? ' − 할인 ' + won(off) : '') + (n < TIER_MIN ? ' · ' + n + '주는 얼리버드 할인 없음 (4주 이상만)' : '');
   $('friendBox').hidden = picks.indexOf('친구 추천') < 0;
   return picks;
 }
