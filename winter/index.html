@@ -47,6 +47,8 @@ button { width:100%; margin-top:18px; border:0; border-radius:12px; padding:16px
 button:disabled { opacity:.5; }
 #err { color:var(--red); margin-top:10px; min-height:1em; }
 .hp { position:absolute; left:-9999px; }
+.seatwrap { position:relative; }
+.seatwrap .tk { position:absolute; background:rgba(120,128,125,.82); border-radius:5px; color:#fff; font-size:clamp(9px,1.6vw,13px); font-weight:700; display:flex; align-items:center; justify-content:center; pointer-events:none; }
 .seats { display:block; width:100%; border:2px solid #1f3a3233; border-radius:10px; background:#fff; margin-bottom:2px; }
 .done { text-align:center; padding:20px 4px; }
 .done h2 { font-family:var(--hand); font-weight:400; font-size:44px; color:var(--red); margin:0 0 10px; }
@@ -81,12 +83,9 @@ button:disabled { opacity:.5; }
       <p class="hint">우리 학교 스케줄에 맞추어 시작!</p>
 
       <label class="f">원하는 자리</label>
-      <img class="seats" src="seats.png" alt="99°C 좌석 배치도 — 스터디룸 1~42번 · 미디어룸 43~57번">
-      <p class="hint" id="seatHint">학생 선호도가 높은 1~24번 자리 우선 접수 · 추가 인원 등록 시 25~30 · 31~36 · 37~42번 자리 차례로 오픈 · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로</p>
-      <div class="row">
-        <div><select name="seat1"><option value="">1지망</option></select></div>
-        <div><select name="seat2"><option value="">2지망</option></select></div>
-      </div>
+      <div class="seatwrap" id="seatWrap"><img class="seats" src="seats.png" alt="99°C 좌석 배치도 — 스터디룸 1~42번 · 미디어룸 43~57번"></div>
+      <p class="hint" id="seatHint">회색 자리는 이미 배정 완료 · 남은 자리 중 하나를 고르면 신청과 함께 바로 배정 · 1~24번 우선, 추가 인원 등록 시 25~30 · 31~36 · 37~42번 자리 차례로 오픈</p>
+      <div><select name="seat1" required><option value="">자리 고르기</option></select></div>
 
       <label class="f">해당하는 할인</label>
       <div class="chips" id="chips"></div>
@@ -154,17 +153,36 @@ $('weeks').innerHTML = WEEKS.slice(0, STARTS).map(function (w, i) {
   return '<label class="wk"><span><input type="radio" name="start" value="' + w + '"' + (i ? '' : ' checked') + '>' + md(w) + ' 시작 · ' + n + '주' + (i ? '' : ' 전체') + (n < TIER_MIN ? ' <small style="color:var(--red)">얼리버드 없음</small>' : '') + '</span><b>' + won(p) + '</b></label>';
 }).join('');
 $('chips').innerHTML = DISC.map(function (d) { return '<label class="chip"><input type="checkbox" name="disc" value="' + d[0] + '">' + d[0] + ' −' + won(d[1]) + '</label>'; }).join('');
-['seat1', 'seat2'].forEach(function (k) {
-  for (var s = 1; s <= SEATS; s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
-});
-/* 신청이 차면 한 줄씩 더 엶 (서버 winterOpen_: 24 → 30 → 36 → 42) */
-fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify({ kind: 'winterSeats' }) }).then(function (r) { return r.json(); }).then(function (r) {
-  if (!r.ok || !(r.open > SEATS)) return;
-  ['seat1', 'seat2'].forEach(function (k) {
-    for (var s = SEATS + 1; s <= Math.min(42, r.open); s++) f[k].insertAdjacentHTML('beforeend', '<option value="' + s + '">' + s + '번</option>');
+/* 실시간 좌석 (사용자 2026-12-16): 서버 winterSeats = { open: 고를 수 있는 마지막 번호, taken: 이미 배정된 자리 } — 20초마다 새로.
+   배치도 위 회색 칸 = 배정 완료 (seats.png 900×691 안 좌표), 목록에서도 못 고름. 접수되면 그 자리가 바로 배정됨 */
+var OPEN = SEATS, TAKEN = [];
+function seatBox(n) {
+  if (n <= 6) return [17, [140, 222, 303, 385, 467, 548][n - 1], 72, 62];
+  var c = Math.floor((n - 7) / 6); return [[127, 194, 290, 357, 445, 512][c], [123, 204, 285, 366, 447, 528][(n - 7) % 6], 62, 58];
+}
+function drawSeats() {
+  var w = $('seatWrap'), cur = f.seat1.value;
+  [].slice.call(w.querySelectorAll('.tk')).forEach(function (e) { e.remove(); });
+  var dim = TAKEN.slice(); for (var k = OPEN + 1; k <= 42; k++) dim.push(k);
+  dim.forEach(function (n) {
+    if (n > 42) return; var b = seatBox(n), d = document.createElement('div');
+    d.className = 'tk'; d.textContent = n > OPEN ? '오픈 전' : '마감';
+    d.style.cssText = 'left:' + (b[0] / 900 * 100) + '%;top:' + (b[1] / 691 * 100) + '%;width:' + (b[2] / 900 * 100) + '%;height:' + (b[3] / 691 * 100) + '%';
+    if (n > OPEN) d.style.background = 'rgba(255,255,255,.78)', d.style.color = '#8a948f';
+    w.appendChild(d);
   });
-  $('seatHint').textContent = '학생 선호도가 높은 1~24번 자리 우선 접수 · 추가 인원 등록으로 ' + (SEATS + 1) + '~' + r.open + '번 자리 오픈 · 접수 순서대로 배정, 원하는 자리가 차 있으면 가까운 자리로';
-}).catch(function () {});
+  var opts = '<option value="">자리 고르기 (남은 ' + (OPEN - TAKEN.filter(function (n) { return n <= OPEN; }).length) + '자리)</option>';
+  for (var s = 1; s <= OPEN; s++) opts += TAKEN.indexOf(s) >= 0 ? '<option value="' + s + '" disabled>' + s + '번 · 배정 완료</option>' : '<option value="' + s + '">' + s + '번</option>';
+  f.seat1.innerHTML = opts;
+  f.seat1.value = cur && TAKEN.indexOf(+cur) < 0 ? cur : '';
+  if (cur && !f.seat1.value) $('err').textContent = cur + '번은 방금 다른 분이 골랐어요. 남은 자리 중에서 다시 골라 주세요.';
+}
+function loadSeats() {
+  return fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify({ kind: 'winterSeats' }) }).then(function (r) { return r.json(); }).then(function (r) {
+    if (!r.ok) return; OPEN = Math.min(42, Math.max(SEATS, r.open || SEATS)); TAKEN = (r.taken || []).map(Number); drawSeats();
+  }).catch(function () {});
+}
+drawSeats(); loadSeats(); setInterval(loadSeats, 20000);
 $('earlyHint').textContent = (today < WEEKS[WEEKS.length - TIER_MIN] ? EARLY.name + ' 자동 적용 · 프로그램 시작 전까지 신청하면 5주 −' + won(EARLY.full) + ' · 4주 −' + won(tierOff(4, EARLY)) + ' · ' : '') + md(WEEKS[WEEKS.length - TIER_MIN + 1]) + ' 시작(' + (TIER_MIN - 1) + '주)은 얼리버드 할인 없이 정가';
 function calc() {
   var s = f.start.value, i = WEEKS.indexOf(s), n = WEEKS.length - i, tier = tierOf(s), base = n === WEEKS.length ? FULL : WEEK * n;
@@ -194,14 +212,14 @@ function check(b) {
   if (!RE.phone.test(b.guard)) return ['guard', '보호자 휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'];
   if (b.phone && !RE.phone.test(b.phone)) return ['phone', '학생 휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'];
   if (!b.pay) return ['pay', '결제 방법을 골라 주세요.'];
-  if (b.seat1 && b.seat1 === b.seat2) return ['seat2', '1지망과 2지망을 다른 자리로 골라 주세요.'];
+  if (!b.seat1) return ['seat1', '원하는 자리를 골라 주세요.'];
   return null;
 }
 f.addEventListener('submit', function (e) {
   e.preventDefault(); $('err').textContent = '';
   f.school.value = normSchool(f.school.value);
   var body = { kind: 'winter', name: f.name.value.replace(/\s+/g, ''), school: f.school.value, grade: f.grade.value, guard: f.guard.value.replace(/\D/g, ''),
-    phone: f.phone.value.replace(/\D/g, ''), start: f.start.value, disc: calc(), friend: f.friend.value.trim(), ask: f.ask.value.trim(), seat1: f.seat1.value, seat2: f.seat2.value, pay: f.pay.value, hp: f.hp.value };
+    phone: f.phone.value.replace(/\D/g, ''), start: f.start.value, disc: calc(), friend: f.friend.value.trim(), ask: f.ask.value.trim(), seat1: f.seat1.value, pay: f.pay.value, hp: f.hp.value };
   var bad = check(body);
   if (bad) { $('err').textContent = bad[1]; var el = f[bad[0]]; (el.focus ? el : el[0]).focus(); return; }
   $('go').disabled = true; $('go').textContent = '보내는 중…';
@@ -209,10 +227,11 @@ f.addEventListener('submit', function (e) {
     if (!r.ok) throw new Error(r.error || '보내지 못했어요.');
     if (r.order) { location.href = 'pay.html?o=' + encodeURIComponent(r.order); return; }   /* [64] 온라인 결제 고름 → 결제 화면 */
     $('formBox').hidden = true; $('doneBox').hidden = false;
-    $('doneMsg').textContent = '접수 번호 ' + r.no + '번 · ' + body.name + ' · ' + md(body.start) + ' 시작 ' + r.weeks + '주 · 예상 ' + won(r.total) + '원 · 신청 접수 완료, ' + (body.pay === 'store' ? '결제는 첫날 매장에서 · ' : '결제 링크는 카카오톡으로 · ') + '확인 뒤 연락 드림';
+    $('doneMsg').textContent = '접수 번호 ' + r.no + '번 · ' + body.name + ' · ' + md(body.start) + ' 시작 ' + r.weeks + '주 · 좌석 ' + body.seat1 + '번 · 예상 ' + won(r.total) + '원 · 신청 접수 완료, ' + (body.pay === 'store' ? '결제는 첫날 매장에서 · ' : '결제 링크는 카카오톡으로 · ') + '확인 뒤 연락 드림';
     scrollTo(0, 0);
   }).catch(function (err) {
     $('err').textContent = err.message + ' (안 되면 카카오톡 채널 @구구씨)';
+    if (/골랐어요/.test(err.message)) loadSeats();
     $('go').disabled = false; $('go').textContent = '신청하기';
   });
 });
