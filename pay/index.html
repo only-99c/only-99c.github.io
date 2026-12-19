@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>99°C 상품 · 결제 안내</title>
+<meta property="og:title" content="99°C 상품 · 결제 안내">
+<meta property="og:description" content="한달 관리권 · 윈터스쿨 — 가격 · 이용 기간 · 환불 규정">
+<link rel="icon" href="../icon-192.png">
+<style>
+/* [69] 결제 안내 페이지 (사용자 2026-12-19: 토스페이먼츠 심사 사이트 = only-99c.github.io/pay, 관리권도 앞으로 온라인 결제)
+   상품·가격·제공 기간·환불 규정·사업자 정보. 가격이 바뀌면 여기와 윈터 신청서(winter/index.html)·코드.gs WINTER 를 같게.
+   사업자 정보는 아래 BIZ 에 — 빈 칸은 안 보임 */
+:root { --ink:#1d3b31; --green:#07746a; --line:#d9e4df; --muted:#6b7a74; --red:#d8433d; color-scheme:light; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; color:#222; background:#f4f7f5; line-height:1.6; }
+header { background:var(--ink); color:#fff; padding:26px 16px 22px; text-align:center; }
+header h1 { margin:0; font-size:26px; letter-spacing:-.5px; }
+header p { margin:6px 0 0; opacity:.85; font-size:15px; }
+.wrap { max-width:720px; margin:0 auto; padding:18px 14px 50px; }
+h2 { font-size:19px; color:var(--ink); margin:30px 0 10px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:12px; }
+.card h3 { margin:0 0 4px; font-size:18px; }
+.price { font-size:26px; font-weight:800; color:var(--green); }
+.price s { font-size:15px; color:var(--muted); font-weight:400; margin-left:8px; }
+table { width:100%; border-collapse:collapse; font-size:15px; margin:8px 0; }
+th, td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; }
+th { color:var(--muted); font-weight:600; width:32%; }
+td.r { text-align:right; font-variant-numeric:tabular-nums; }
+ul { margin:6px 0; padding-left:20px; }
+.muted { color:var(--muted); font-size:14px; }
+.btn { display:inline-block; background:var(--green); color:#fff; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:700; margin-top:8px; }
+.refund { font-size:14px; }
+.refund h3 { font-size:16px; margin:14px 0 4px; }
+footer { border-top:1px solid var(--line); margin-top:34px; padding-top:16px; font-size:13px; color:var(--muted); }
+footer b { color:#444; }
+footer span { display:inline-block; margin-right:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>99°C 상품 · 결제 안내</h1>
+  <p>관리형 스터디카페 · 학습 관리 서비스</p>
+</header>
+<div class="wrap">
+
+<h2>판매 상품</h2>
+
+<div class="card">
+  <h3>한달 관리권</h3>
+  <div class="price">330,000원<s>정가 400,000원</s></div>
+  <table>
+    <tr><th>이용 기간</th><td>이용 시작일부터 1개월 (예: 1/5 시작 → 2/4까지)</td></tr>
+    <tr><th>제공 내용</th><td>고정석 1인 좌석 · 코치 출결·학습 관리 · 99C 관리 앱(주간 플래너 · 공부 타이머 · 랭킹) · 일간·주간·월간 학습 리포트 학부모 발송</td></tr>
+    <tr><th>이용 시간</th><td>평일 16:30 ~ 01:00 · 주말·공휴일 08:30 ~ 24:00</td></tr>
+    <tr><th>할인</th><td>코칭 재원생 · 장학생 · 재등록 각 20,000원, 친구 추천 추천인·신규 각 10,000원 (중복 적용)</td></tr>
+  </table>
+  <p class="muted">결제는 상담 뒤 코치가 보내 드리는 결제 링크로 합니다. 할인이 적용된 최종 금액이 링크에 표시됩니다.</p>
+</div>
+
+<div class="card">
+  <h3>99°C 윈터스쿨 (2026.12.28 ~ 2027.1.31)</h3>
+  <table>
+    <tr><th>12/28 시작 · 5주</th><td class="r">580,000원</td></tr>
+    <tr><th>1/4 시작 · 4주</th><td class="r">480,000원</td></tr>
+    <tr><th>1/11 시작 · 3주</th><td class="r">360,000원</td></tr>
+  </table>
+  <ul class="muted">
+    <li>얼리버드: 고른 시작 주 전날까지 신청하면 5주 −90,000원 · 4주 −70,000원 (3주는 정가)</li>
+    <li>제공 내용: 방학 기간 고정석 · 코치 출결·학습 관리 · 99C 관리 앱 · 학습 리포트</li>
+    <li>연장: 1주 120,000원</li>
+  </ul>
+  <a class="btn" href="../winter/">윈터스쿨 신청서 →</a>
+</div>
+
+<h2>결제 · 이용 안내</h2>
+<div class="card">
+  <ul>
+    <li>결제 수단: 신용·체크카드, 간편결제 (토스페이먼츠)</li>
+    <li>결제가 끝나면 이용 기간이 바로 등록되고, 이용 시작일부터 좌석을 이용할 수 있습니다.</li>
+    <li>현금영수증·카드 영수증은 결제 화면 또는 카카오톡 채널로 요청할 수 있습니다.</li>
+  </ul>
+</div>
+
+<h2>환불 규정</h2>
+<div class="card refund">
+  <p class="muted">소비자보호원 분쟁해결기준을 따릅니다.</p>
+  <h3>한달 관리권</h3>
+  <p>전체 결제 금액을 취소한 뒤, 이용 기간에 해당하는 금액과 위약금(전체 결제 금액의 10%)을 차감한 금액을 환불합니다. 환불은 결제일로부터 30일 이내에만 가능하며, 이용 금액은 정상가 기준으로 정산합니다. 이벤트로 제공된 추가 시간 및 이용 기간은 환불 대상에서 제외됩니다.</p>
+  <h3>윈터스쿨</h3>
+  <ul>
+    <li>시작 전 취소: 위약금(결제 금액의 10%) 차감 후 환불</li>
+    <li>시작 후 취소: 이용한 기간(정가 1주 120,000원 기준, 1주 미만도 1주로 계산)과 위약금(결제 금액의 10%) 차감 후 환불</li>
+    <li>이벤트로 제공된 추가 시간 · 이용 기간은 환불 대상에서 제외</li>
+  </ul>
+  <p>환불 요청: 카카오톡 채널 <a href="https://pf.kakao.com/_kfdgn/chat">@구구씨</a></p>
+</div>
+
+<footer id="biz"></footer>
+</div>
+<script>
+/* 사업자 정보 — 사용자에게 받아 채움. 빈 칸은 안 보임 */
+var BIZ = [
+  ['상호', '99도씨'],
+  ['대표자', ''],
+  ['사업자등록번호', ''],
+  ['통신판매업신고', ''],
+  ['주소', ''],
+  ['전화', ''],
+  ['문의', '카카오톡 채널 @구구씨']
+];
+document.getElementById('biz').innerHTML = BIZ.filter(function (b) { return b[1]; })
+  .map(function (b) { return '<span><b>' + b[0] + '</b> ' + b[1] + '</span>'; }).join('');
+</script>
+</body>
+</html>
