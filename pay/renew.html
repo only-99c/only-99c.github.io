@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>99°C 관리권 재결제 방법 선택</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+/* [70] 관리권 재결제 방법 고르기 (사용자 2026-12-19) — 만료 D-3 알림톡 버튼 ?r=키 → doPost renewInfo · renewPick. 결제 안내 페이지(index.html)와 같은 모양 */
+:root { --ink:#1d3b31; --green:#07746a; --line:#d9e4df; --muted:#6b7a74; --red:#d8433d; color-scheme:light; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; color:#222; background:#f4f7f5; line-height:1.6; }
+header { background:var(--ink); color:#fff; padding:24px 16px 20px; text-align:center; }
+header h1 { margin:0; font-size:23px; }
+header p { margin:4px 0 0; opacity:.85; font-size:15px; }
+.wrap { max-width:520px; margin:0 auto; padding:18px 14px 50px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:12px; }
+.who { font-size:18px; }
+.who b { color:var(--green); }
+.opt { display:block; width:100%; text-align:left; font:inherit; background:#fff; border:2px solid var(--line); border-radius:14px; padding:16px; margin:10px 0; cursor:pointer; color:#222; }
+.opt b { display:block; font-size:18px; margin-bottom:2px; }
+.opt small { color:var(--muted); font-size:14px; }
+.opt.on { border-color:var(--green); background:#eaf4f1; }
+.opt:disabled { cursor:default; opacity:.6; }
+.done { border-left:5px solid var(--green); }
+.btn { display:block; text-align:center; background:var(--green); color:#fff; text-decoration:none; border-radius:12px; padding:14px; font-weight:700; font-size:17px; margin-top:12px; }
+.muted { color:var(--muted); font-size:14px; }
+.err { color:var(--red); }
+.foot { text-align:center; margin-top:20px; font-size:14px; color:var(--muted); }
+.foot a { color:var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>99°C 관리권 재결제</h1>
+  <p>결제 방법을 골라 주십시오</p>
+</header>
+<div class="wrap" id="app"><div class="card muted">불러오는 중…</div></div>
+<p class="foot">문의 · <a href="https://pf.kakao.com/_kfdgn/chat">카카오톡 채널 @구구씨</a> · <a href="./#refund">환불 규정</a></p>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
+var R = new URLSearchParams(location.search).get('r') || '', busy = false;
+var WAYS = {
+  store: ['당일 현장 카드 결제', '이용 종료일까지 매장에 오시면 코치가 할인 적용 여부를 확인한 뒤 카드로 결제합니다.'],
+  online: ['온라인 결제 (카드 · 계좌이체 · 간편결제)', '코치가 할인 적용 여부를 확인한 뒤 결제 금액과 [결제하기] 버튼을 알림톡으로 보내 드립니다.']
+};
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function post(body) {
+  return fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || '잠시 뒤 다시 해 주세요.'); return j; });
+}
+function app(h) { document.getElementById('app').innerHTML = h; }
+function fail(e) { app('<div class="card err">' + esc(e.message || e) + '</div>'); }
+function draw(v) {
+  var h = '<div class="card who"><b>' + esc(v.name) + '</b> 학생의 관리권이 <b>' + esc(v.end) + '</b>에 만료됩니다.</div>';
+  if (v.renewed || v.state === '결제완료') { app(h + '<div class="card done">✅ 다음 이용 기간 결제가 끝났습니다. 감사합니다.</div>'); return; }
+  var locked = v.state && v.state !== '선택';
+  if (v.state === '확정' && v.amount) {
+    h += '<div class="card done">코치가 결제 금액을 확인했습니다.<br><b style="font-size:20px">' + v.amount.toLocaleString() + '원</b>' +
+      (v.disc ? '<div class="muted">적용 할인: ' + esc(v.disc) + '</div>' : '') +
+      (v.way === 'online' && v.pay ? '<a class="btn" href="' + esc(v.pay) + '">결제하기</a>' :
+        v.way === 'store' ? '<div class="muted" style="margin-top:6px">매장에서 카드로 결제해 주십시오.</div>' : '') + '</div>';
+  }
+  h += Object.keys(WAYS).map(function (k) {
+    return '<button type="button" class="opt' + (v.way === k ? ' on' : '') + '" data-way="' + k + '"' + (locked ? ' disabled' : '') + '><b>' +
+      (v.way === k ? '✓ ' : '') + WAYS[k][0] + '</b><small>' + WAYS[k][1] + '</small></button>';
+  }).join('');
+  if (v.way && !locked) h += '<p class="muted">고른 방법은 코치가 금액을 확인하기 전까지 바꿀 수 있습니다.</p>';
+  app(h);
+}
+document.getElementById('app').addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-way]');
+  if (!b || busy) return;
+  busy = true; b.querySelector('small').textContent = '저장 중…';
+  post({ kind: 'renewPick', r: R, way: b.dataset.way }).then(draw).catch(fail).then(function () { busy = false; });
+});
+if (!R) fail(new Error('주소가 올바르지 않아요. 알림톡의 버튼을 다시 눌러 주세요.'));
+else post({ kind: 'renewInfo', r: R }).then(draw).catch(fail);
+</script>
+</body>
+</html>
