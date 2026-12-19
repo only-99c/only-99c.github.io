@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>99°C 신청서</title>
+<meta property="og:title" content="99°C 신청서">
+<meta property="og:description" content="99°C 이용 신청 · 예상 금액 바로 확인">
+<link rel="icon" href="../icon-192.png">
+<script>
+/* [71] 신청서 한 주소 (사용자 2026-12-19: 카카오 채널 신규문의에 걸어 둠) — 윈터 기간(1/31)까지는 윈터 신청서로,
+   2027-02-01 부터는 관리권 신청서(아직 만드는 중 — 만들면 이 파일이 관리권 신청서가 되고 날짜 검사는 그대로 맨 위에) */
+(function () {
+  var kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  if (kst < '2027-02-01') location.replace('../winter/' + location.search);
+})();
+</script>
+<style>
+body { margin:0; font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:#f4f7f5; color:#222; text-align:center; padding:60px 16px; line-height:1.7; }
+a { color:#07746a; font-weight:700; }
+</style>
+</head>
+<body>
+<p>99°C 신청서를 준비하고 있습니다.<br>문의는 <a href="https://pf.kakao.com/_kfdgn/chat">카카오톡 채널 @구구씨</a>로 해 주십시오.</p>
+<p><a href="../winter/">윈터스쿨 신청서 열기</a></p>
+</body>
+</html>
