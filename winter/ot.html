@@ -46,6 +46,7 @@ header p { margin:4px 0 0; opacity:.85; font-size:15px; }
 var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
 var K = new URLSearchParams(location.search).get('k') || '', V = null, P = { d: '', t: '', g: null, pay: '', memo: '' }, busy = false, edit = false;
 var PAY = { ot: ['OT 날 결제', 'OT 때 매장에서 카드로'], first: ['첫 등원 날 결제', '윈터스쿨 첫날 매장에서 카드로'] };
+function paid() { return V.fixed && V.amount === '0'; }   /* 확정 0원 = 결제 완료 — ③ 결제 안 물음 (사용자 2026-12-23) */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function post(body) {
   return fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify(body) }).then(function (r) { return r.json(); })
@@ -61,8 +62,8 @@ function info() {
   return '<div class="card info"><h2>' + esc(V.name) + ' 학생 윈터스쿨</h2>' +
     '<div><span>좌석</span><b>' + (V.seat ? esc(V.seat) + '번' : '코치가 안내') + '</b></div>' +
     (V.start ? '<div><span>시작</span><b>' + esc(V.start) + '</b></div>' : '') +
-    (V.amount ? '<div><span>' + (V.fixed ? '확정 금액' : '예상 금액') + '</span><b>' + esc(V.amount) + '원</b></div>' : '') +
-    (V.disc && V.disc !== '할인 없음' ? '<div><span>적용 할인</span><span>' + esc(V.disc) + '</span></div>' : '') +
+    (V.amount ? '<div><span>' + (V.fixed ? '확정 금액' : '예상 금액') + '</span><b>' + (paid() ? '결제 완료' : esc(V.amount) + '원') + '</b></div>' : '') +
+    (V.disc && V.disc !== '할인 없음' && !paid() ? '<div><span>적용 할인</span><span>' + esc(V.disc) + '</span></div>' : '') +
     '<p class="muted" style="margin:10px 0 0">※ 재등록 할인은 바로 직전에 관리권을 이용한 학생에게만 적용됩니다.</p></div>';
 }
 function draw() {
@@ -72,7 +73,7 @@ function draw() {
     var no = V.mine.d === 'no';
     h += '<div class="card done"><h2>✅ ' + (no ? 'OT 일정 요청을 받았습니다' : 'OT 예약이 끝났습니다') + '</h2>' +
       (no ? '12/26 OT 참석이 어려움<br>가능한 날짜·시간: <b>' + esc(V.mine.memo) + '</b>' : esc(dl ? dl.label : V.mine.d) + ' <b>' + esc(hm(V.mine.t)) + '</b>') + '<br>' +
-      '보호자 ' + (V.mine.g ? '동반' : '안 오심') + ' · ' + esc((PAY[V.mine.pay] || [''])[0]) +
+      '보호자 ' + (V.mine.g ? '동반' : '안 오심') + ' · ' + (paid() ? '결제 완료' : esc((PAY[V.mine.pay] || [''])[0])) +
       '<p class="muted">' + (no ? '코치가 확인한 뒤 카카오톡으로 따로 안내해 드립니다.' : 'OT 때 좌석과 윈터스쿨 이용 방법을 안내해 드립니다.') + '</p>' +
       '<button type="button" class="opt wide" data-edit>시간·내용 바꾸기</button></div>';
     app(h); return;
@@ -91,10 +92,10 @@ function draw() {
     }).join('') + (show27 ? '' : '<p class="muted">12/26이 모두 차면 12/27(일) 시간이 열립니다.</p>') +
     '<div class="row" style="margin-top:10px"><button type="button" class="opt wide' + (P.d === 'no' ? ' on' : '') + '" data-d="no" data-t=""><b>12/26 참석이 어렵습니다</b><small>가능한 날짜와 시간을 적어 주시면 코치가 따로 안내해 드립니다</small></button></div>' +
     (P.d === 'no' ? '<textarea id="memo" rows="3" maxlength="150" placeholder="예: 12/27(일) 오후 2시 이후, 12/28(월) 저녁 7시" style="width:100%;margin-top:8px;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px">' + esc(P.memo) + '</textarea>' : '')) + '</div>';
-  h += '<div class="card"><h2>③ 결제</h2><div class="row">' + Object.keys(PAY).map(function (k) {
+  if (!paid()) h += '<div class="card"><h2>③ 결제</h2><div class="row">' + Object.keys(PAY).map(function (k) {
     return '<button type="button" class="opt wide' + (P.pay === k ? ' on' : '') + '" data-pay="' + k + '"><b>' + PAY[k][0] + '</b><small>' + PAY[k][1] + '</small></button>';
   }).join('') + '</div></div>';
-  h += '<button type="button" class="btn" id="go"' + (P.g !== null && P.d && P.pay ? '' : ' disabled') + '>' + (P.d === 'no' ? '가능한 날짜 보내기' : 'OT 예약하기') + '</button>';
+  h += '<button type="button" class="btn" id="go"' + (P.g !== null && P.d && (P.pay || paid()) ? '' : ' disabled') + '>' + (P.d === 'no' ? '가능한 날짜 보내기' : 'OT 예약하기') + '</button>';
   app(h);
 }
 document.getElementById('app').addEventListener('click', function (ev) {
@@ -108,7 +109,7 @@ document.getElementById('app').addEventListener('click', function (ev) {
   if (b.id === 'go') {
     if (P.d === 'no' && !P.memo.trim()) { alert('OT 에 올 수 있는 날짜와 시간을 적어 주십시오.'); return; }
     busy = true; b.textContent = '저장 중…';
-    post({ kind: 'otPick', k: K, d: P.d, t: P.t, g: P.g, pay: P.pay, memo: P.memo }).then(function (v) { V = v; edit = false; draw(); window.scrollTo(0, 0); })
+    post({ kind: 'otPick', k: K, d: P.d, t: P.t, g: P.g, pay: paid() ? 'done' : P.pay, memo: P.memo }).then(function (v) { V = v; edit = false; draw(); window.scrollTo(0, 0); })
       .catch(function (e) { alert(e.message || e); return post({ kind: 'otInfo', k: K }).then(function (v) { V = v; P.d = P.t = ''; draw(); }); })
       .catch(fail).then(function () { busy = false; });
   }
