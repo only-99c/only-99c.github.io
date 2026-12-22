@@ -62,7 +62,8 @@ function info() {
     '<div><span>좌석</span><b>' + (V.seat ? esc(V.seat) + '번' : '코치가 안내') + '</b></div>' +
     (V.start ? '<div><span>시작</span><b>' + esc(V.start) + '</b></div>' : '') +
     (V.amount ? '<div><span>' + (V.fixed ? '확정 금액' : '예상 금액') + '</span><b>' + esc(V.amount) + '원</b></div>' : '') +
-    (V.disc && V.disc !== '할인 없음' ? '<div><span>적용 할인</span><span>' + esc(V.disc) + '</span></div>' : '') + '</div>';
+    (V.disc && V.disc !== '할인 없음' ? '<div><span>적용 할인</span><span>' + esc(V.disc) + '</span></div>' : '') +
+    '<p class="muted" style="margin:10px 0 0">※ 재등록 할인은 바로 직전에 관리권을 이용한 학생에게만 적용됩니다.</p></div>';
 }
 function draw() {
   var h = info();
