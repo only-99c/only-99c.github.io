@@ -61,6 +61,12 @@ button:disabled { opacity:.5; }
   <h1>Winter School</h1>
   <p class="sub">99°C 윈터스쿨 · 12.28 – 1.31 · 사전 예약하면 좌석 우선 선택</p>
 
+  <div class="paper done" id="closedBox" hidden>
+    <h2>신청 마감</h2>
+    <p>99°C 윈터스쿨 신청이 마감되었어요. 신청해 주셔서 감사합니다.</p>
+    <p class="hint">문의 · 카카오톡 채널 @구구씨</p>
+  </div>
+
   <div class="paper" id="formBox">
     <span class="badge">❄ 신청서</span>
     <form id="f" autocomplete="on">
@@ -134,6 +140,9 @@ button:disabled { opacity:.5; }
   <p class="foot">문의 · <a href="https://pf.kakao.com/_kfdgn/chat">카카오톡 채널 @구구씨</a></p>
 </div>
 <script>
+/* 🔒 신청 마감 (사용자 2026-12-23) — 서버 코드.gs WINTER.closed 와 같게. 다시 받으려면 둘 다 false */
+var CLOSED = true;
+if (CLOSED) { document.getElementById('formBox').hidden = true; document.getElementById('closedBox').hidden = false; }
 var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
 /* 서버 WINTER 와 같게 — 바꾸면 코드.gs 도 */
 var WEEKS = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'], WEEK = 120000, FULL = 580000;   /* 정가 */
