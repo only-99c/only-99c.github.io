@@ -67,7 +67,7 @@ function info() {
 }
 /* OT 에서 하는 일 — OT 계획표와 같은 순서 (사용자 2026-12-24) */
 function what() {
-  return /* 시작일과 실제 첫 등원일이 다른 학생 (사용자 2026-12-24) */ '<div class="card" style="border:2px solid #f0a35e"><h2>방학 전이라 아침 등원이 어려운 학생</h2><b>시작일부터 오후에만 등원하셔도 괜찮습니다.</b><br>졸업식·방학식 등 학교 일정이 끝난 뒤부터 아침에 등원하시면 됩니다.<br>12/26 OT에 참석하지 않은 학생은 처음 등원하는 날 OT를 진행합니다.</div>' + '<div class="card"><h2>OT 안내</h2><p style="margin:0 0 8px;padding:10px 12px;background:#eaf4f1;border-radius:10px"><b style="color:var(--green)">윈터스쿨 동안의 목표 계획을 세워 보는 시간입니다.</b></p><ul style="margin:0;padding-left:20px;line-height:1.75">' +
+  return /* 시작일과 실제 첫 등원일이 다른 학생 (사용자 2026-12-24) — 해당 학생만 */ (!V.late ? '' : '<div class="card" style="border:2px solid #f0a35e"><h2>방학 전 등원 안내</h2><b>시작일부터 오후에만 등원하셔도 괜찮습니다.</b><br>졸업식·방학식 등 학교 일정이 끝난 뒤부터 아침에 등원하시면 됩니다.<br>12/26 OT에 참석하지 않으시면 처음 등원하는 날 OT를 진행합니다.</div>') + '<div class="card"><h2>OT 안내</h2><p style="margin:0 0 8px;padding:10px 12px;background:#eaf4f1;border-radius:10px"><b style="color:var(--green)">윈터스쿨 동안의 목표 계획을 세워 보는 시간입니다.</b></p><ul style="margin:0;padding-left:20px;line-height:1.75">' +
     '<li><b>좌석 · 이용 안내</b> — 내 자리, 이용 방법</li><li><b>시간 계획</b> — 학원 시간 · 등원 시간 · 공부 가능 시간</li>' +
     '<li><b>목표 세우기</b> — 하루 순공 · 과목별 · 태도 목표</li><li><b>플래너 사용법</b> — 이번 주 할 일 목록 · 99C 앱</li></ul></div>';
 }
