@@ -67,7 +67,7 @@ function info() {
 }
 /* OT 에서 하는 일 — OT 계획표와 같은 순서 (사용자 2026-12-24) */
 function what() {
-  return '<div class="card"><h2>OT에서 하는 일</h2><p style="margin:0 0 8px;padding:10px 12px;background:#eaf4f1;border-radius:10px"><b style="color:var(--green)">학생만 오시면 됩니다.</b><br>학생이 직접 자기 계획을 세우는 시간이라, 보호자님은 오시지 않아도 됩니다.</p><ul style="margin:0;padding-left:20px;line-height:1.75">' +
+  return '<div class="card"><h2>OT 안내</h2><p style="margin:0 0 8px;padding:10px 12px;background:#eaf4f1;border-radius:10px"><b style="color:var(--green)">학생이 직접 겨울 계획을 세워 보는 시간입니다.</b><br>학생 혼자서도 충분히 참여할 수 있으니 편하게 보내 주십시오.</p><ul style="margin:0;padding-left:20px;line-height:1.75">' +
     '<li><b>좌석 · 이용 안내</b> — 내 자리, 이용 방법</li><li><b>시간 계획</b> — 학원 시간 · 등원 시간 · 공부 가능 시간</li>' +
     '<li><b>목표 세우기</b> — 하루 순공 · 과목별 · 태도 목표</li><li><b>플래너 사용법</b> — 이번 주 할 일 목록 · 99C 앱</li></ul></div>';
 }
@@ -77,18 +77,18 @@ function draw() {
     var dl = V.days.filter(function (x) { return x.d === V.mine.d; })[0];
     var no = V.mine.d === 'no';
     h += '<div class="card done"><h2>✅ ' + esc(V.name) + ' 학생 ' + (no ? 'OT 안내' : 'OT 예약이 끝났습니다') + '</h2>' +
-      (no ? '<b style="font-size:21px;color:#d9480f">첫 등원일 당일 아침에 OT를 진행합니다</b><br>12/26 참석이 어려우신 학생은 모두 첫 등원일 아침, 등원 후 학생 OT로 진행합니다.' : esc(dl ? dl.label : V.mine.d) + ' <b>' + esc(hm(V.mine.t)) + '</b>') + '<br>' +
+      (no ? '<b style="font-size:21px;color:#d9480f">첫 등원일 당일 아침에 OT를 진행합니다</b><br>12/26 참석이 어려우신 학생은 모두 첫 등원일 아침, 등원 후 학생 OT로 진행합니다.' : esc(dl ? dl.label : +V.mine.d.slice(5, 7) + '/' + +V.mine.d.slice(8)) + ' <b>' + esc(hm(V.mine.t)) + '</b>') + '<br>' +
       (no ? (paid() ? '결제 완료' : PAY.first[0]) : '보호자 ' + (V.mine.g ? '동반' : '안 오심') + ' · ' + (paid() ? '결제 완료' : esc((PAY[V.mine.pay] || [''])[0]))) +
       '<p class="muted">' + (no ? '12/26 참석이 가능해지시면 아래 버튼에서 시간을 선택해 주십시오.' : 'OT 때 좌석과 윈터스쿨 이용 방법을 안내해 드립니다.') + '</p>' +
       '<p class="muted">보호자님과 학생 본인에게 같은 예약이 보입니다. 형제·자매는 학생마다 받으신 링크에서 따로 예약합니다.</p><button type="button" class="opt wide" data-edit>시간·내용 바꾸기</button></div>' + what();
     app(h); return;
   }
-  h = '<div class="card" style="background:#fff4e2;border:3px solid #d9480f;text-align:center;line-height:1.5"><div style="font-size:16px;font-weight:700">12/26 참석이 어렵거나 시간을 선택하지 않으시면</div><div style="font-size:24px;font-weight:900;color:#d9480f;margin:4px 0">첫 등원일 당일 아침에<br>OT를 진행합니다</div><div style="font-size:15px">등원 후 학생 OT로 진행하니, 따로 오실 필요가 없습니다.</div></div>' + h;
+  h = '<div class="card" style="background:#fff4e2;border:3px solid #d9480f;text-align:center;line-height:1.5"><div style="font-size:16px;font-weight:700">12/26 참석이 어렵거나 시간을 선택하지 않으시면</div><div style="font-size:24px;font-weight:900;color:#d9480f;margin:4px 0">첫 등원일 당일 아침에<br>OT를 진행합니다</div><div style="font-size:15px">등원해서 바로 진행하니, 따로 시간을 내지 않으셔도 됩니다.</div></div>' + h;
   h += '<div class="card done"><b style="color:var(--green)">' + esc(V.name) + ' 학생</b>의 예약입니다.<br><b>보호자님과 학생 본인 중 한 분만 하시면 됩니다.</b>' +
     '<br><span class="muted">형제·자매가 함께 신청하신 경우, 학생마다 받으신 링크에서 각각 예약해 주십시오.</span></div>';
   h += what();
   h += '<div class="card"><h2>① 참석 인원</h2><div class="row">' + [0, 1].map(function (g) {
-    return '<button type="button" class="opt' + (P.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g ? '보호자 1명 동반<small>원하시는 경우에만</small>' : '학생만<small>학생 혼자 오셔도 됩니다</small>') + '</button>';
+    return '<button type="button" class="opt' + (P.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g ? '보호자 1명 동반<small>원하시면 함께 참석</small>' : '학생만<small>혼자서도 충분합니다</small>') + '</button>';
   }).join('') + '</div><p class="muted">한 시간에 학생·보호자 합쳐 ' + V.cap + '명까지 받습니다.</p></div>';
   h += '<div class="card"><h2>② OT 날짜·시간</h2>' + (P.g === null ? '<p class="muted">보호자 동반을 먼저 골라 주십시오.</p>' :
     V.days.map(function (x) {
