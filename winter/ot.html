@@ -66,6 +66,12 @@ function info() {
     (V.disc && V.disc !== '할인 없음' && !paid() ? '<div><span>적용 할인</span><span>' + esc(V.disc) + '</span></div>' : '') +
     '<p class="muted" style="margin:10px 0 0">※ 재등록 할인은 바로 직전에 관리권을 이용한 학생에게만 적용됩니다.</p></div>';
 }
+/* OT 에서 하는 일 — OT 계획표와 같은 순서 (사용자 2026-12-24) */
+function what() {
+  return '<div class="card"><h2>OT에서 하는 일</h2><ul style="margin:0;padding-left:20px;line-height:1.75">' +
+    '<li><b>좌석 · 이용 안내</b> — 내 자리, 이용 방법</li><li><b>시간 계획</b> — 학원 시간 · 등원 시간 · 공부 가능 시간</li>' +
+    '<li><b>목표 세우기</b> — 하루 순공 · 과목별 · 태도 목표</li><li><b>플래너 사용법</b> — 이번 주 할 일 목록 · 99C 앱</li></ul></div>';
+}
 function draw() {
   var h = info();
   if (V.mine && !edit) {
@@ -75,12 +81,13 @@ function draw() {
       (no ? '12/26 OT 참석이 어려움<br>가능한 날짜·시간: <b>' + esc(V.mine.memo) + '</b>' : esc(dl ? dl.label : V.mine.d) + ' <b>' + esc(hm(V.mine.t)) + '</b>') + '<br>' +
       '보호자 ' + (V.mine.g ? '동반' : '안 오심') + ' · ' + (paid() ? '결제 완료' : esc((PAY[V.mine.pay] || [''])[0])) +
       '<p class="muted">' + (no ? '코치가 확인한 뒤 카카오톡으로 따로 안내해 드립니다.' : 'OT 때 좌석과 윈터스쿨 이용 방법을 안내해 드립니다.') + '</p>' +
-      '<p class="muted">보호자님과 학생 본인에게 같은 예약이 보입니다. 형제·자매는 학생마다 받으신 링크에서 따로 예약합니다.</p><button type="button" class="opt wide" data-edit>시간·내용 바꾸기</button></div>';
+      '<p class="muted">보호자님과 학생 본인에게 같은 예약이 보입니다. 형제·자매는 학생마다 받으신 링크에서 따로 예약합니다.</p><button type="button" class="opt wide" data-edit>시간·내용 바꾸기</button></div>' + what();
     app(h); return;
   }
   h = '<div class="card" style="background:#fff4e2;border:3px solid #d9480f;text-align:center;line-height:1.5"><div style="font-size:16px;font-weight:700">OT 시간을 선택하지 않으시면</div><div style="font-size:24px;font-weight:900;color:#d9480f;margin:4px 0">첫 등원일 당일 아침에<br>OT를 진행합니다</div><div style="font-size:15px">등원 후 학생 OT로 진행 · 12/26 참석이 어려우시면 아래에 가능한 날짜·시간을 남겨 주십시오.</div></div>' + h;
   h += '<div class="card done"><b style="color:var(--green)">' + esc(V.name) + ' 학생</b>의 예약입니다.<br><b>보호자님과 학생 본인 중 한 분만 하시면 됩니다.</b>' +
     '<br><span class="muted">형제·자매가 함께 신청하신 경우, 학생마다 받으신 링크에서 각각 예약해 주십시오.</span></div>';
+  h += what();
   h += '<div class="card"><h2>① 보호자 동반</h2><div class="row">' + [0, 1].map(function (g) {
     return '<button type="button" class="opt' + (P.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g ? '보호자 1명 동반' : '학생만') + '</button>';
   }).join('') + '</div><p class="muted">보호자는 1명까지 함께 오실 수 있습니다. 한 시간에 학생·보호자 합쳐 ' + V.cap + '명까지 받습니다.</p></div>';
