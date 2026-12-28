@@ -76,7 +76,9 @@ function refreshJs() {
     var head = (cachedHtml ? refreshJs() : '') + '<meta name="viewport" content="width=device-width, initial-scale=1"><title>99C 스터디룸</title>' +
       '<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-32.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f766e">';
     html = html.indexOf('<head>') >= 0 ? html.replace('<head>', '<head>' + head) : head + html;
-    document.open(); document.write(html); document.close();
+    // 이 페이지를 다 읽은 뒤에 갈아 끼움 — 기억해 둔 화면은 너무 빨라서, 읽는 중에 쓰면 '불러오는 중' 아래에 덧붙음 (2026-12-28)
+    var put = function () { document.open(); document.write(html); document.close(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(put, 0); }); else put();
   })
   .catch(function (e) {
     clearInterval(PIE_T); document.getElementById('left').textContent = '';
