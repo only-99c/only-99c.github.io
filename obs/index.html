@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>99C 방송 화면</title>
+<style>#m{font:28px "Malgun Gothic",sans-serif;color:#fff;background:#0b3b36;padding:24px;margin:0}#m:empty{display:none}</style>
+</head>
+<body>
+<p id="m"></p>
+<script>
+/* 🎥 OBS 교시제 화면 — 99C 코드.gs [78]. OBS 브라우저 소스 URL 칸에 이 주소(?k=열쇠)만 붙여 넣으면 됨.
+   화면 코드는 서버에서 받는다(?p=obs) — 열쇠·소식 주소는 이 공개 파일에 적지 않는다.
+   지난번 받은 것을 먼저 띄우고 뒤에서 새것을 확인, 바뀌었으면 한 번 새로 고침. 종소리는 같은 폴더 bell.mp3 가 없으면 비슷한 소리로 */
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
+  var k = new URLSearchParams(location.search).get('k') || '', CK = 'obsHtml99:' + k, old = '', shown = false;
+  var say = function (t) { var m = document.getElementById('m'); if (m && !shown) m.textContent = t; };
+  var show = function (h) { shown = true; document.open(); document.write(h); document.close(); };
+  try { old = localStorage.getItem(CK) || ''; } catch (e) {}
+  var get = function (n) {
+    fetch(EXEC + '?p=obs&k=' + encodeURIComponent(k), { credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+      if (h.indexOf('OBS_KEY_NO') === 0) { try { localStorage.removeItem(CK); } catch (e) {} return say('주소가 맞지 않습니다 — 99C 앱 ⚙ 설정 → 🎥 방송 관리에서 주소 다시 복사'); }
+      if (h.indexOf('const FEED_URL') < 0) throw new Error('no');
+      if (h === old) return;
+      var kept = false;
+      try { localStorage.setItem(CK, h); kept = localStorage.getItem(CK) === h; } catch (e) {}
+      if (!shown) show(h); else if (kept) location.reload();
+    }).catch(function () { if (n < 60) setTimeout(function () { get(n + 1); }, 10000); });
+  };
+  var go = function () {
+    if (!k) return say('주소가 맞지 않습니다 — 99C 앱 ⚙ 설정 → 🎥 방송 관리에서 주소 다시 복사');
+    if (old) show(old);
+    get(0);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+</body>
+</html>
