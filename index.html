@@ -64,9 +64,37 @@ function loadDone() {
 var QS = new URLSearchParams(location.search), CK = 'outHtml99', RAWURL = EXEC + '?p=app';
 var CACHE_OK = QS.get('p') !== 'monitor', cachedHtml = null;
 if (CACHE_OK && !QS.has('r')) try { cachedHtml = localStorage.getItem(CK); } catch (e) {}
-function refreshJs() {
-  return '<script>setTimeout(function(){try{fetch(' + JSON.stringify(RAWURL) + ',{credentials:"omit"}).then(function(r){return r.ok?r.text():"";}).then(function(t){if(t&&t.length>2000&&t.indexOf("<html")>=0)try{localStorage.setItem(' + JSON.stringify(CK) + ',t);}catch(e){}}).catch(function(){});}catch(e){}},4000);<\/script>';
+/* 새 화면이 받아지면 그때 바로 새로 엶 (사용자 2026-12-31: 30대를 하나씩 새로 고칠 수 없음). 아직 손대기 전이거나,
+   1분 동안 손을 안 댔고 · 열린 창·적던 글·저장 중인 것이 없고 · 학생이 재실이 아닐 때만. 3분에 한 번까지 */
+function outRefresh(old) {
+  var t0 = Date.now(), touch = 0, fresh = null;
+  ['pointerdown', 'keydown'].forEach(function (k) { document.addEventListener(k, function () { touch = Date.now(); }, true); });
+  var typed = function () {   // 적던 글 — 쓰던 칸이나 보이는 긴 글 칸에 글이 있으면
+    return [].some.call(document.querySelectorAll('input,textarea'), function (e) { return e.offsetParent && e.value && (e === document.activeElement || e.tagName === 'TEXTAREA'); });
+  };
+  var go = function () {
+    try {
+      if (!fresh || document.hidden || window.PL_PENDING) return;
+      if (touch) {
+        if (Date.now() - touch < 60000 || typed() || document.querySelector('.modal:not(.hidden)')) return;
+        if (window.awayTracked && window.awayTracked()) return;
+      } else if (Date.now() - t0 > 60000 && window.awayTracked && window.awayTracked()) return;
+      if (Date.now() - (+sessionStorage.getItem('99c_re') || 0) < 180000) return;
+      sessionStorage.setItem('99c_re', String(Date.now()));
+      if (localStorage.getItem(CK) !== fresh) return;
+      window.goAway = function () {};
+      location.reload();
+    } catch (e) {}
+  };
+  setTimeout(function () {
+    fetch(RAWURL, { credentials: 'omit' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (t.length < 2000 || t.indexOf('<html') < 0) return;
+      try { localStorage.setItem(CK, t); } catch (e) { return; }
+      if (t !== old) { fresh = t; go(); setInterval(go, 5000); }
+    }).catch(function () {});
+  }, 1500);
 }
+function refreshJs() { return '<script>setTimeout(function(){try{outRefresh(window.outHtmlNow);}catch(e){}},0);<\/script>'; }
 (cachedHtml ? Promise.resolve(cachedHtml) : fetch(RAWURL, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }))
   .then(function (html) {
     if (html.indexOf('<html') < 0) throw new Error('화면이 아님');
