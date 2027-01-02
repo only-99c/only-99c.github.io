@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>귀가 확인</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+/* [84] 귀가 승인 — 코치방 텔레그램 버튼 ?k=키 → doPost leaveInfo · leavePick. 이 파일에는 학생 정보가 없다 */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Apple SD Gothic Neo','Malgun Gothic',sans-serif; background: #f4f7f5; color: #222; line-height: 1.6; }
+.wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+.card { background: #fff; border: 1px solid #d9e4df; border-radius: 16px; padding: 20px; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+.sum { font-size: 18px; font-weight: 700; color: #07746a; margin: 12px 0 4px; }
+ul { margin: 4px 0 0; padding-left: 20px; }
+.muted { color: #6b7a74; }
+button { display: block; width: 100%; font: inherit; font-size: 18px; font-weight: 700; padding: 15px; border-radius: 12px; margin-top: 12px; border: 2px solid #d9e4df; background: #fff; color: #222; }
+button.ok { background: #07746a; border-color: #07746a; color: #fff; margin-top: 20px; }
+button:disabled { opacity: .5; }
+.err { color: #d8433d; }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" id="app">불러오는 중…</div></div>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbyTKWwEPGC1RBN_-OY-sz4UkB1DMokqOnXYvUh4f0exDm0U0u2BFYeeo1Ms77cDGzI7zA/exec';
+var K = new URLSearchParams(location.search).get('k') || '', $a = document.getElementById('app');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function post(b) {
+  return fetch(EXEC, { method: 'POST', credentials: 'omit', body: JSON.stringify(b) }).then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || '잠시 뒤 다시 해 주세요.'); return j; });
+}
+function err(e) { $a.innerHTML = '<p class="err">' + esc(e.message || e) + '</p>'; }
+function draw(v) {
+  var h = '<h1>' + (v.seat ? esc(v.seat) + '번 ' : '') + esc(v.name) + '</h1><div class="muted">' + esc(v.at) + ' 귀가 확인 요청' + (v.note ? ' · ' + esc(v.note) : '') + '</div>';
+  if (v.state !== '대기') { $a.innerHTML = h + '<p class="sum">' + (v.state === '아직' ? '"아직" 이라고 답했어요. 학생이 다시 요청하면 새 알림이 와요.' : '이미 끝난 요청이에요.') + '</p>'; return; }
+  h += '<div class="sum">' + esc(v.sum) + '</div>' + (v.left.length ? '<b>못 끝낸 것</b><ul>' + v.left.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    '<button class="ok" data-y="1">승인 · 퇴실</button><button data-y="0">아직 (학생에게 알리기)</button><p class="muted">승인하면 5분 안에 오늘 리포트가 학부모님께 나가요.</p>';
+  $a.innerHTML = h;
+}
+$a.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-y]');
+  if (!b) return;
+  $a.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+  b.textContent = '저장 중…';
+  post({ kind: 'leavePick', k: K, yes: b.dataset.y === '1' }).then(function (r) { $a.innerHTML = '<p class="sum">' + esc(r.done) + '</p>'; }).catch(err);
+});
+if (!K) err('주소가 올바르지 않아요. 텔레그램 버튼을 다시 눌러 주세요.');
+else post({ kind: 'leaveInfo', k: K }).then(draw).catch(err);
+</script>
+</body>
+</html>
