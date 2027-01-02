@@ -20,6 +20,8 @@ ul { margin: 4px 0 0; padding-left: 20px; }
 button { display: block; width: 100%; font: inherit; font-size: 18px; font-weight: 700; padding: 15px; border-radius: 12px; margin-top: 12px; border: 2px solid #d9e4df; background: #fff; color: #222; }
 button.ok { background: #07746a; border-color: #07746a; color: #fff; margin-top: 20px; }
 button:disabled { opacity: .5; }
+.ck { padding: 9px 12px; border-radius: 10px; background: #eef6f3; margin: 8px 0; font-size: 15px; }
+.ck.bad { background: #fdf0ef; }
 .err { color: #d8433d; }
 </style>
 </head>
@@ -35,9 +37,9 @@ function post(b) {
 }
 function err(e) { $a.innerHTML = '<p class="err">' + esc(e.message || e) + '</p>'; }
 function draw(v) {
-  var h = '<h1>' + (v.seat ? esc(v.seat) + '번 ' : '') + esc(v.name) + '</h1><div class="muted">' + esc(v.at) + ' 귀가 확인 요청' + (v.note ? ' · ' + esc(v.note) : '') + '</div>';
+  var h = '<h1>' + (v.seat ? esc(v.seat) + '번 ' : '') + esc(v.name) + '</h1><div class="muted">' + esc(v.at) + ' 귀가 확인 요청' + (v.note ? ' · ' + esc(v.note) : '') + (v.close ? ' · ' + esc(v.close) : '') + '</div>';
   if (v.state !== '대기') { $a.innerHTML = h + '<p class="sum">' + (v.state === '아직' ? '"아직" 이라고 답했어요. 학생이 다시 요청하면 새 알림이 와요.' : '이미 끝난 요청이에요.') + '</p>'; return; }
-  h += '<div class="sum">' + esc(v.sum) + '</div>' + (v.left.length ? '<b>못 끝낸 것</b><ul>' + v.left.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+  h += '<div class="sum' + (/^확인/.test(v.judge) ? ' err' : '') + '">' + esc(v.judge) + '</div>' + v.chk.map(function (c) { return '<div class="ck' + (c.bad ? ' bad' : '') + '"><b>' + (c.bad ? '⚠ ' : '✓ ') + esc(c.k) + '</b><div>' + esc(c.t) + '</div>' + (c.bad ? '<div class="err">' + esc(c.bad) + '</div>' : '') + '</div>'; }).join('') + (v.left.length ? '<b>못 끝낸 할 일</b><ul>' + v.left.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
     '<button class="ok" data-y="1">승인 · 퇴실</button><button data-y="0">아직 (학생에게 알리기)</button><p class="muted">승인하면 5분 안에 오늘 리포트가 학부모님께 나가요.</p>';
   $a.innerHTML = h;
 }
