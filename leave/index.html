@@ -22,6 +22,8 @@ button.ok { background: #07746a; border-color: #07746a; color: #fff; margin-top:
 button:disabled { opacity: .5; }
 .ck { padding: 9px 12px; border-radius: 10px; background: #eef6f3; margin: 8px 0; font-size: 15px; }
 .ck.bad { background: #fdf0ef; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; margin-top: 14px; border: 1px solid #c5d3cd; border-radius: 10px; }
+small { font-weight: 400; font-size: 13px; }
 .err { color: #d8433d; }
 </style>
 </head>
@@ -40,15 +42,16 @@ function draw(v) {
   var h = '<h1>' + (v.seat ? esc(v.seat) + '번 ' : '') + esc(v.name) + '</h1><div class="muted">' + esc(v.at) + ' 귀가 확인 요청' + (v.note ? ' · ' + esc(v.note) : '') + (v.close ? ' · ' + esc(v.close) : '') + '</div>';
   if (v.state !== '대기') { $a.innerHTML = h + '<p class="sum">' + (v.state === '아직' ? '"아직" 이라고 답했어요. 학생이 다시 요청하면 새 알림이 와요.' : '이미 끝난 요청이에요.') + '</p>'; return; }
   h += '<div class="sum' + (/^확인/.test(v.judge) ? ' err' : '') + '">' + esc(v.judge) + '</div>' + v.chk.map(function (c) { return '<div class="ck' + (c.bad ? ' bad' : '') + '"><b>' + (c.bad ? '⚠ ' : '✓ ') + esc(c.k) + '</b><div>' + esc(c.t) + '</div>' + (c.bad ? '<div class="err">' + esc(c.bad) + '</div>' : '') + '</div>'; }).join('') + (v.left.length ? '<b>못 끝낸 할 일</b><ul>' + v.left.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-    '<button class="ok" data-y="1">승인 · 퇴실</button><button data-y="0">아직 (학생에게 알리기)</button><p class="muted">승인하면 5분 안에 오늘 리포트가 학부모님께 나가요.</p>';
+    '<textarea id="say" rows="2" maxlength="300" placeholder="학생에게 한마디 (선택)"></textarea><button class="ok" data-y="1">승인 · 퇴실 <small>(한마디 = 다음엔 이렇게)</small></button><button data-y="0">아직 · 다시 신청 <small>(한마디 = 지금 할 것)</small></button><p class="muted">승인하면 5분 안에 오늘 리포트가 학부모님께 나가요.</p>';
   $a.innerHTML = h;
 }
 $a.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-y]');
   if (!b) return;
   $a.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+  var say = document.getElementById('say').value.trim();
   b.textContent = '저장 중…';
-  post({ kind: 'leavePick', k: K, yes: b.dataset.y === '1' }).then(function (r) { $a.innerHTML = '<p class="sum">' + esc(r.done) + '</p>'; }).catch(err);
+  post({ kind: 'leavePick', k: K, yes: b.dataset.y === '1', say: say }).then(function (r) { $a.innerHTML = '<p class="sum">' + esc(r.done) + '</p>'; }).catch(err);
 });
 if (!K) err('주소가 올바르지 않아요. 텔레그램 버튼을 다시 눌러 주세요.');
 else post({ kind: 'leaveInfo', k: K }).then(draw).catch(err);
